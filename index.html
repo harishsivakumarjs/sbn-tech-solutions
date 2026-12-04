@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SBN Tech Solutions — demo prototype</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1d56;--navy2:#17348a;--blue:#1b49b8;--accent:#ff9b0f;--pale:#e9eefb;--red:#b3261e;--bg:#f1f3f8;--white:#fff;--ink:#0e1424;--mute:#475069;--line:#ccd3e3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15.5px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3,h4{margin:0;color:var(--navy);line-height:1.12;font-stretch:112%;font-weight:700;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5vw,58px);font-stretch:118%;font-weight:750}
+h2{font-size:clamp(23px,2.6vw,32px)}
+h3{font-size:18px}h4{font-size:15.5px}
+p{margin:0 0 10px;max-width:66ch}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+.mute{color:var(--mute)}.small{font-size:13.5px}.num{font-variant-numeric:tabular-nums}
+.btn{display:inline-block;border:2px solid var(--navy);background:var(--navy);color:#fff;padding:9px 18px;border-radius:3px;font-weight:600;line-height:1.3;text-align:center}
+.btn:hover{background:var(--navy2);text-decoration:none}
+.btn.amber{background:var(--accent);border-color:var(--accent);color:var(--navy);font-weight:700}
+.btn.amber:hover{background:#ffad38}
+.btn.line{background:transparent;color:var(--navy)}
+.btn.line:hover{background:#e8eff9}
+.btn.sm{padding:5px 11px;font-size:13.5px;border-width:1.5px}
+.btn.block{display:block;width:100%}
+/* demo strip */
+.demo{background:var(--accent);color:var(--navy);font-size:13px;font-weight:600}
+.demo .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:5px;padding-bottom:5px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid var(--navy);border-radius:3px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:3px 11px;font-weight:600;color:var(--navy)}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.linkbtn{background:none;border:0;padding:0;text-decoration:underline;font-weight:600}
+/* header */
+header.site{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.hrow{display:flex;align-items:center;gap:22px;min-height:72px}
+.logo{display:flex;align-items:center;gap:10px;flex:none;background:#fff}
+.logo img{height:52px;width:auto;display:block}
+.side .logo{margin:0 14px 12px;padding:4px!important;justify-content:center;border-radius:4px}
+.owner{color:inherit!important}
+.logo .alt{font-weight:800;color:var(--navy);font-size:19px;line-height:56px}
+.logo:hover{text-decoration:none}
+.logo b{display:block;font-size:21px;font-stretch:125%;font-weight:800;color:var(--navy);line-height:1}
+.logo span span{display:block;font-size:12px;color:var(--mute);font-stretch:100%}
+.search{flex:1;display:flex;max-width:520px}
+.search input{flex:1;min-width:0;border:1.5px solid var(--line);border-right:0;padding:9px 12px;border-radius:3px 0 0 3px;background:var(--bg)}
+.search button{border:1.5px solid var(--navy);background:var(--navy);color:#fff;padding:0 16px;border-radius:0 3px 3px 0;font-weight:600}
+.hact{margin-left:auto;display:flex;gap:18px;align-items:center;font-weight:600;white-space:nowrap}
+.count{background:var(--accent);color:var(--navy);border-radius:20px;padding:0 7px;margin-left:4px;font-size:12.5px}
+nav.cats{background:var(--navy);color:#fff}
+nav.cats .wrap{font-weight:500}
+nav.cats .wrap{display:flex;gap:19px;overflow-x:auto;scrollbar-width:none;font-size:14.5px}
+nav.cats a{padding:10px 0;white-space:nowrap;border-bottom:3px solid transparent}
+nav.cats a.on{border-color:var(--accent);font-weight:700}
+.menu{display:none;background:none;border:1.5px solid var(--navy);border-radius:3px;padding:6px 10px;font-weight:600}
+/* hero + load board */
+.hero{background:var(--navy);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:5fr 7fr;gap:44px;padding-top:48px;padding-bottom:48px;align-items:center}
+.hero h1,.hero h2{color:#fff}
+.hero p{color:#d6def5;font-size:17px;margin-top:16px}
+.hero .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.hero .btns .btn.line{color:#fff;border-color:#8fa4e0}
+.hero .btns .btn.line:hover{background:var(--navy2)}
+.hero .btns .btn.amber{background:var(--accent);border-color:var(--accent)}
+.board{background:#dde3f2;color:var(--ink);border-radius:8px;padding:8px;box-shadow:inset 0 0 0 1px #fff,0 0 0 1px #12163f}
+.board-h{display:flex;justify-content:space-between;gap:12px;padding:8px 10px 10px;align-items:baseline;flex-wrap:wrap}
+.breakers{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;background:#b6c4de;border:3px solid #b6c4de;border-radius:3px}
+.mcb{background:#fff;border:0;padding:10px 6px 9px;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;min-width:0}
+.mcb .slot{width:24px;height:40px;background:#0e1424;border-radius:3px;position:relative}
+.mcb .slot i{position:absolute;left:3px;right:3px;height:18px;bottom:3px;background:#8a949d;border-radius:2px;transition:bottom .12s,background .12s}
+.mcb[aria-pressed=true] .slot i{bottom:19px;background:var(--accent)}
+.mcb[aria-pressed=true]{background:#e8eff9}
+.mcb b{font-size:13px;line-height:1.2}.mcb small{font-size:12px;color:var(--mute)}
+.qty{display:flex;align-items:center;gap:8px;font-size:13px}
+.hours{display:flex;gap:14px;align-items:center;padding:12px 10px;flex-wrap:wrap}
+.hours input{flex:1;min-width:140px;accent-color:var(--navy)}
+.reading{background:#fff;border-radius:4px;padding:14px}
+.meters{display:grid;gap:8px;align-items:end;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px}
+.meters div{font-size:12.5px;color:var(--mute)}
+.meters b{display:block;font-size:26px;color:var(--navy);font-stretch:80%;font-variant-numeric:tabular-nums}
+.suggest{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+/* sections */
+section.band{padding:48px 0}
+section.band.white{background:var(--white);border-block:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.head a{font-weight:600;text-decoration:underline}
+.index{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--navy)}
+.index a{display:flex;gap:14px;align-items:center;padding:16px 12px 16px 0;border-bottom:1px solid var(--line)}
+.index a:hover{text-decoration:none;background:#e8eff9}
+.index .pic{width:76px;height:76px;flex:none}
+.index b{display:block;line-height:1.25}
+.pic{background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;border:1px solid var(--line);border-radius:3px}
+.pic svg{width:92%;height:92%}
+.tag{position:absolute;left:6px;bottom:5px;font-size:11px;color:var(--mute);background:#fff;padding:0 4px;z-index:1}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:5px}
+.pic.cover img{object-fit:cover;padding:0}
+.nophoto{font-size:12px;color:var(--mute);text-align:center;padding:4px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 18px}
+.grid.three{grid-template-columns:repeat(3,1fr)}
+.prod{display:flex;flex-direction:column;min-width:0}
+.prod .pic{aspect-ratio:1/.9;margin-bottom:10px}
+.prod h4{font-stretch:100%;font-weight:600;min-height:2.3em}
+.price{font-size:19px;font-weight:750;color:var(--navy);font-variant-numeric:tabular-nums}
+.price.ask{font-size:15px;font-weight:600;color:var(--mute)}
+.prod .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap}
+.feature{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;padding:30px 0;border-bottom:1px solid var(--line)}
+.feature:last-child{border:0}
+.feature .art{background:#e8eff9;border-radius:6px;padding:10px;aspect-ratio:16/9;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.feature .art svg{width:100%;height:100%}
+.feature:nth-child(even) .art{order:2}
+.list{list-style:none;padding:0;margin:14px 0 18px}
+.list li{padding:7px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.svc{display:grid;grid-template-columns:200px 1fr auto;gap:20px;padding:18px 0;border-top:1px solid var(--line);align-items:center}
+.svc p{margin:0}
+.brands{display:flex;flex-wrap:wrap;gap:10px 34px;font-size:21px;font-weight:700;font-stretch:115%;color:var(--navy2)}
+/* pages */
+.page{padding:28px 20px 56px;min-height:60vh}
+.crumbs{font-size:13.5px;color:var(--mute);margin-bottom:14px}
+.cols{display:grid;grid-template-columns:220px 1fr;gap:32px}
+.filters h4{margin:18px 0 6px}
+.filters label{display:flex;gap:8px;padding:3px 0;align-items:center;font-size:14.5px}
+.toolbar{display:flex;justify-content:space-between;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap}
+select,input[type=text],input[type=tel],input[type=password],input[type=number],input[type=date],textarea{border:1.5px solid #bcc8de;background:#fff;border-radius:3px;padding:8px 10px;max-width:100%}
+.filters select{width:100%}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.detail .pic{aspect-ratio:1/.85}
+table.spec{width:100%;border-collapse:collapse;margin:16px 0}
+.spec td{padding:8px 0;border-bottom:1px solid var(--line);vertical-align:top}.spec td:first-child{color:var(--mute);width:40%}
+.panel{background:#fff;border:1px solid var(--line);border-radius:5px;padding:20px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 340px;gap:24px;align-items:start}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.line-item{display:grid;grid-template-columns:72px 1fr auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+.line-item .pic{height:72px}
+.step{display:inline-flex;border:1.5px solid #bcc8de;border-radius:3px;margin-right:10px}
+.step button{border:0;background:#fff;width:30px}.step span{padding:2px 10px;min-width:32px;text-align:center}
+.sum{display:flex;justify-content:space-between;padding:5px 0}.sum.total{border-top:2px solid var(--navy);margin-top:8px;padding-top:10px;font-weight:750;font-size:19px}
+label.f{display:block;font-weight:600;font-size:14px;margin-bottom:12px}
+label.f input,label.f select,label.f textarea{display:block;width:100%;margin-top:4px;font-weight:400;font-size:15.5px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.err{color:var(--red);font-weight:600;min-height:1.4em}
+.login{max-width:420px;margin:30px auto}
+.chip{display:inline-block;align-self:center;border-radius:3px;padding:1px 8px;font-size:12.5px;font-weight:650;background:#e8eff9;color:var(--navy);white-space:nowrap}
+.chip.good{background:#dcefe4;color:#14573a}.chip.warn{background:#fdeecb;color:#7a5200}.chip.bad{background:#f7dedb;color:#8c241b}
+.track{display:flex;margin:16px 0;list-style:none;padding:0}
+.track li{flex:1;border-top:5px solid var(--line);padding-top:7px;font-size:13px;color:var(--mute)}
+.track li.done{border-color:var(--accent);color:var(--ink);font-weight:600}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:14px 0 20px;overflow-x:auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 0;white-space:nowrap;font-weight:600}
+.tabs button[aria-selected=true]{border-color:var(--blue)}
+.tw{overflow-x:auto}
+table.data{width:100%;border-collapse:collapse;font-size:14.5px}
+.data th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:8px 10px 8px 0;border-bottom:2px solid var(--navy)}
+.data td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.data select{padding:4px 6px;font-size:14px}
+.empty{padding:34px;text-align:center;border:1.5px dashed #bcc8de;border-radius:5px}
+footer{background:var(--navy);color:#d6def5;padding:42px 0 26px;font-size:14.5px}
+footer h4{color:#fff;margin-bottom:10px}
+footer .fg{display:grid;grid-template-columns:2fr 1fr 1fr 1.5fr;gap:28px}
+footer a{display:block;padding:2px 0}
+footer .base{border-top:1px solid #3b4492;margin-top:26px;padding-top:14px;font-size:13px}
+/* admin */
+.adm{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 40px)}
+.side{background:var(--navy);color:#d6def5;padding:14px 0}
+.side .logo{padding:0 18px 18px}.side .logo b{color:#fff}.side .logo span span{color:#5f6a8a}
+.side a{display:flex;justify-content:space-between;padding:9px 18px;border-left:4px solid transparent}
+.side a.on{background:var(--navy2);border-color:var(--accent);color:#fff;font-weight:700}
+.side a:hover{text-decoration:none;background:var(--navy2)}
+.main{padding:24px 28px 50px;min-width:0}
+.main h2{margin-bottom:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--line);border-radius:5px;margin-bottom:20px}
+.stats a{padding:16px 18px;border-right:1px solid var(--line)}.stats a:last-child{border:0}
+.stats b{display:block;font-size:28px;color:var(--navy);font-stretch:85%}
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;gap:4px}
+.bars i{display:block;width:100%;max-width:42px;background:var(--navy2);border-radius:2px 2px 0 0}
+.bars div:last-child i{background:var(--blue)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:4px;z-index:50;display:none;max-width:90vw}
+.banner{background:var(--pale);border-bottom:1px solid var(--line);padding:12px 0}
+.banner .wrap{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:baseline}
+.board4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+.col{background:var(--pale);border-radius:5px;padding:10px;min-width:0}.col h4{margin-bottom:8px}
+.job{background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px;margin-bottom:8px;font-size:14px}
+.job select{width:100%;margin-top:6px;padding:4px 6px;font-size:13.5px}
+.owner{font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:0 5px;margin-left:6px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.check{display:flex;gap:8px;align-items:center;margin-bottom:12px;font-weight:600}
+@media(max-width:1100px){.board4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:980px){
+ .hero .wrap,.two,.detail,.half,.feature{grid-template-columns:1fr}
+ .feature:nth-child(even) .art{order:0}
+ .index{grid-template-columns:repeat(2,1fr)}
+ .grid,.grid.three{grid-template-columns:repeat(3,1fr)}
+ footer .fg{grid-template-columns:1fr 1fr}
+ .adm{grid-template-columns:1fr;align-content:start}
+ .side{padding:10px 0 0;display:flex;overflow-x:auto}
+ .side .logo{display:none}
+ .side a{border-left:0;border-bottom:4px solid transparent;white-space:nowrap;gap:6px;padding:8px 14px}
+ .main{padding:18px 16px 40px}
+}
+@media(max-width:720px){
+ .data input[type=text]{width:100%;min-width:0}.data td>span{min-width:0}.board4{grid-template-columns:1fr}.logo img{height:46px}.side .logo{display:none}
+ .wrap{padding:0 16px}.page{padding:20px 16px 44px}
+ header.site{position:static}
+ .hrow{flex-wrap:wrap;gap:10px;padding-top:10px;padding-bottom:10px}
+ .search{order:3;flex-basis:100%;max-width:none}
+ .hact{gap:12px;font-size:14px}
+ .logo span span{display:none}.logo b{font-size:18px}
+ .hero .wrap{padding-top:30px;padding-bottom:30px;gap:24px}
+ .breakers{grid-template-columns:repeat(2,1fr)}
+ .grid,.grid.three{grid-template-columns:repeat(2,1fr);gap:22px 12px}
+ .prod .row .btn{width:100%}
+ .index{grid-template-columns:1fr}
+ .cols{grid-template-columns:1fr;gap:10px}
+ .filters{background:#fff;border:1px solid var(--line);border-radius:4px;padding:10px 12px}
+ .filters h4{margin:4px 0}
+ .svc{grid-template-columns:1fr;gap:8px;justify-items:start}
+ .stats{grid-template-columns:1fr 1fr}.stats a{border-bottom:1px solid var(--line)}
+ .fgrid{grid-template-columns:1fr}
+ .line-item{grid-template-columns:56px 1fr}.line-item .pic{height:56px}.line-item>:last-child{grid-column:2}
+ table.data thead{display:none}
+ .data tr{display:block;border-bottom:2px solid var(--line);padding:8px 0}
+ .data td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0;text-align:right;align-items:center}
+ .data td::before{content:attr(data-l);color:var(--mute);text-align:left;flex:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="demo"><div class="wrap"><span>Demo prototype for SBN Tech Solutions. Not a live store: no orders or payments are processed.</span>
+<span style="display:flex;gap:12px;align-items:center"><span class="seg"><button id="m-shop">Customer site</button><button id="m-admin">Admin panel</button></span><button class="linkbtn" data-act="reset">Reset demo</button></span></div></div>
+<div id="app"></div><div id="toast" role="status"></div>
+<script>
+const LOGO='https://5.imimg.com/data5/SELLER/Logo/2024/4/410633256/BV/KR/TM/50285061/logo-120x120.png';
+const PH={"online": "https://5.imimg.com/data5/SELLER/Default/2025/2/487473899/SE/VU/SI/50285061/4-compelling-facts-about-3-phase-online-ups-systems-you-should-know-1-250x250.png", "numeric": "https://5.imimg.com/data5/SELLER/Default/2025/2/487468625/GX/PW/SO/50285061/numeric-make-20-kva-3-1-phase-288v-on-line-ups-hp-max-series-250x250.png", "quanta": "https://5.imimg.com/data5/SELLER/Default/2022/11/JD/BA/UZ/50285061/amaron-plastic-quanta-12v-26ah-smf-battery-250x250.jpg", "ecovolt": "https://5.imimg.com/data5/SELLER/Default/2022/11/XT/ZM/HN/50285061/luminous-eco-volt-1050-inverter-250x250.png", "vertiv": "https://5.imimg.com/data5/SELLER/Default/2024/5/417265298/AT/FX/NR/50285061/vertiv-liebert-gxt-mt-plus-6-10-20kva-ups-250x250.jpg", "b1": "https://5.imimg.com/data5/SELLER/Default/2022/11/TX/UL/WE/50285061/luminous-220-ah-iltt26060-tall-tubular-battery-250x250.jpg", "b2": "https://5.imimg.com/data5/SELLER/Default/2022/11/VK/LB/VJ/50285061/luminous-redcharge-rc-18000-st-150ah-short-tubular-plate-inverter-battery-250x250.jpg", "b3": "https://5.imimg.com/data5/SELLER/Default/2022/11/BW/RJ/PS/50285061/luminous-iltt24060-180ah-tubular-battery-250x250.jpg", "b4": "https://5.imimg.com/data5/SELLER/Default/2022/11/ET/ZN/IO/50285061/exide-insta-brite-inverter-battery-250x250.jpg", "b6": "https://5.imimg.com/data5/SELLER/Default/2024/5/417264448/XI/SZ/YY/50285061/amaron-quanta-smf-battery-18ah-12v-250x250.jpg", "b7": "https://5.imimg.com/data5/SELLER/Default/2022/11/AF/JY/TB/50285061/exide-powersafe-plus-smf-battery-250x250.jpg", "b8": "https://5.imimg.com/data5/SELLER/Default/2024/7/438063547/HP/TZ/YL/50285061/rocket-smf-battery-250x250.jpg", "i2": "https://5.imimg.com/data5/SELLER/Default/2022/11/PO/AM/IY/50285061/luminous-zelio-1700-sine-wave-home-ups-250x250.png", "i3": "https://5.imimg.com/data5/SELLER/Default/2022/11/YD/JW/YU/50285061/microtek-imerlyn-premium-advanced-digital-ups-250x250.jpg", "i4": "https://5.imimg.com/data5/SELLER/Default/2022/11/MK/LX/QY/50285061/luminous-optimus-1250-digital-inverter-250x250.jpg", "u1": "https://5.imimg.com/data5/SELLER/Default/2025/2/487472890/GD/JY/ZK/50285061/numeric-valura-1-kva-single-phase-ups-250x250.jpg", "u2": "https://5.imimg.com/data5/SELLER/Default/2024/12/475982115/QZ/ME/UB/50285061/apc-3-kva-online-ups-250x250.jpg", "u3": "https://5.imimg.com/data5/SELLER/Default/2024/4/408736471/OA/CR/XO/50285061/apc-5kva-online-ups-250x250.png", "s3": "https://5.imimg.com/data5/SELLER/Default/2025/2/487470030/SI/JO/SN/50285061/three-phase-oil-cooled-servo-stabilizer-1-250x250.jpg", "p1": "https://5.imimg.com/data5/SELLER/Default/2024/5/417273922/YJ/BL/PS/50285061/solar-power-panel-250x250.jpg", "u4": "https://5.imimg.com/data5/SELLER/Default/2025/2/487468625/GX/PW/SO/50285061/numeric-make-20-kva-3-1-phase-288v-on-line-ups-hp-max-series-250x250.png", "b5": "https://5.imimg.com/data5/SELLER/Default/2022/11/JD/BA/UZ/50285061/amaron-plastic-quanta-12v-26ah-smf-battery-250x250.jpg", "i1": "https://5.imimg.com/data5/SELLER/Default/2022/11/XT/ZM/HN/50285061/luminous-eco-volt-1050-inverter-250x250.png", "u5": "https://5.imimg.com/data5/SELLER/Default/2024/5/417265298/AT/FX/NR/50285061/vertiv-liebert-gxt-mt-plus-6-10-20kva-ups-250x250.jpg"};
+const SEED_CATS=[
+['ups','Online & industrial UPS','1 kVA to 40 kVA and above','u2'],
+['battery','Inverter & UPS batteries','Tubular and SMF','b1'],
+['inverter','Home inverters & UPS','For homes and small shops','i1'],
+['stabilizer','Voltage stabilizers','Servo and oil cooled','s3'],
+['cctv','CCTV & security','Camera kits and recorders','c1'],
+['solar','Solar power','Panels and rooftop systems','p1'],
+['dg','Diesel generators','Silent DG sets','d1']].map(([id,name,sub,ph])=>({id,name,sub,ph,hidden:false}));
+const cat=id=>{const c=S.cats.find(x=>x.id===id);return c&&[c.id,c.name,c.sub,c.ph,c.hidden]};
+const cats=()=>S.cats.filter(c=>!c.hidden).map(c=>cat(c.id));
+/* id, name, category, brand, price (0 = on request), stock, art, photo, specs */
+const P=(id,name,c,brand,price,stock,art,img,specs)=>({id,name,cat:c,brand,price,stock,img:PH[id]||'',specs,hidden:false});
+const SEED_P=[
+P('b1','Luminous ILTT26060 220Ah tall tubular battery','battery','Luminous',18900,14,'battery','',{Capacity:'220 Ah',Type:'Tall tubular',Use:'Home and shop inverters'}),
+P('b2','Luminous RC18000ST 150Ah battery','battery','Luminous',13400,22,'battery','',{Capacity:'150 Ah',Type:'Tubular',Use:'Home inverter'}),
+P('b3','Luminous ILTT24060 180Ah tubular battery','battery','Luminous',16200,9,'battery','',{Capacity:'180 Ah',Type:'Tubular',Use:'Longer power cuts'}),
+P('b4','Exide Insta Brite IB1000 inverter battery','battery','Exide',9800,11,'battery','',{Type:'Inverter battery',Use:'Home inverter'}),
+P('b5','Amaron Quanta 12V 26Ah SMF battery','battery','Amaron',2900,40,'battery','',{Voltage:'12 V',Capacity:'26 Ah',Type:'Sealed maintenance free'}),
+P('b6','Amaron Quanta 12V 18Ah SMF battery','battery','Amaron',2300,26,'battery','',{Voltage:'12 V',Capacity:'18 Ah',Type:'Sealed maintenance free'}),
+P('b7','Exide Powersafe Plus 12V 42Ah SMF battery','battery','Exide',4900,3,'battery','',{Voltage:'12 V',Capacity:'42 Ah',Type:'Sealed maintenance free'}),
+P('b8','Rocket 12V 65Ah SMF battery','battery','Rocket',7200,17,'battery','',{Voltage:'12 V',Capacity:'65 Ah',Type:'Sealed maintenance free'}),
+P('i1','Luminous Eco Volt+ 1050 inverter','inverter','Luminous',6900,12,'inverter','',{Rating:'1050 (model)',Type:'Sine wave home UPS',Use:'Lights, fans, TV'}),
+P('i2','Luminous Zelio+ 1700 sine wave home UPS','inverter','Luminous',11800,6,'inverter','',{Rating:'1700 (model)',Type:'Sine wave home UPS'}),
+P('i3','Microtek iMerlyn digital home UPS','inverter','Microtek',7400,8,'inverter','',{Type:'Digital home UPS'}),
+P('i4','Luminous Optimus 1250 digital inverter','inverter','Luminous',8200,2,'inverter','',{Rating:'1250 (model)',Type:'Digital inverter'}),
+P('i5','Microtek Jumbo 4 kVA inverter','inverter','Microtek',0,2,'inverter','',{Rating:'4 kVA'}),
+P('u1','Numeric 1 kVA online UPS','ups','Numeric',14500,7,'ups','',{Rating:'1 kVA',Type:'Online'}),
+P('u2','APC 3 kVA online UPS','ups','APC',46500,4,'ups','',{Rating:'3 kVA',Type:'Online'}),
+P('u3','APC SRV6KI 6 kVA Easy online UPS','ups','APC',0,2,'ups','',{Rating:'6 kVA',Model:'SRV6KI',Type:'Online'}),
+P('u4','Numeric 20 kVA online UPS, 3 phase in 1 phase out','ups','Numeric',0,1,'ups','',{Rating:'20 kVA',Phase:'3:1'}),
+P('u5','Vertiv Liebert GXT MT Plus 6/10/20 kVA UPS','ups','Vertiv',0,2,'ups','',{Rating:'6, 10 or 20 kVA',Type:'Online'}),
+P('u6','Eaton 93PR 40 kVA UPS','ups','Eaton',0,1,'ups','',{Rating:'40 kVA',Type:'Online'}),
+P('s3','Oil cooled servo stabilizer','stabilizer','SBN supply',0,2,'stab','',{Type:'Servo, oil cooled'}),
+P('c1','4 camera 2 MP CCTV kit with DVR','cctv','To be confirmed',14999,8,'cctv','',{Cameras:'4 x 2 MP',Recorder:'4 channel DVR',Suits:'Homes and small shops'}),
+P('c2','8 camera 5 MP CCTV kit with DVR','cctv','To be confirmed',32500,5,'cctv','',{Cameras:'8 x 5 MP',Recorder:'8 channel DVR',Suits:'Offices and showrooms'}),
+P('c3','IP camera system with NVR, site designed','cctv','To be confirmed',0,3,'cctv','',{Recorder:'NVR',Design:'After site visit'}),
+P('p1','Solar power panel','solar','To be confirmed',0,30,'solar','',{Type:'Photovoltaic module'}),
+P('p2','3 kW on-grid rooftop solar system','solar','To be confirmed',0,3,'solar','',{Size:'3 kW',Type:'On-grid',Includes:'Panels, inverter, mounting'}),
+P('p3','5 kW hybrid solar system with battery','solar','To be confirmed',0,2,'solar','',{Size:'5 kW',Type:'Hybrid'}),
+P('d1','7.5 kVA silent diesel generator','dg','To be confirmed',0,2,'dg','',{Rating:'7.5 kVA',Enclosure:'Acoustic',Suits:'Large homes, clinics'}),
+P('d2','25 kVA silent diesel generator','dg','To be confirmed',0,1,'dg','',{Rating:'25 kVA',Enclosure:'Acoustic',Suits:'Apartments, offices'}),
+P('d3','62.5 kVA silent diesel generator','dg','To be confirmed',0,1,'dg','',{Rating:'62.5 kVA',Enclosure:'Acoustic',Suits:'Industry'})];
+
+const SERVICES=[['UPS repair','Fault finding and repair for online and home UPS units.'],['Annual maintenance (AMC)','Scheduled upkeep for UPS systems and battery banks.'],['UPS and battery rental','Online UPS and batteries on hire for events or while yours is repaired.'],['Installation','CCTV, solar and generator installation after a site visit.']];
+
+const day=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const seed=()=>({products:JSON.parse(JSON.stringify(SEED_P)),cats:JSON.parse(JSON.stringify(SEED_CATS)),cart:[],cust:null,role:'Owner',
+banners:[{id:1,title:'Site visits across Chennai',text:'For UPS, CCTV, solar and generator enquiries.',live:true},{id:2,title:'Check your battery before summer',text:'Ask us about a maintenance visit.',live:false}],
+enquiries:[{id:'E-12',who:'Sample Resident',phone:'90000 00005',msg:'Do you take old batteries in exchange?',status:'New',date:day(0)},{id:'E-11',who:'Sample Office',phone:'90000 00006',msg:'Need UPS rental for a two day event.',status:'Contacted',date:day(-2)}],
+reviews:[{id:1,pid:'b1',who:'Sample entry',stars:4,text:'Placeholder review to show how approval works.',status:'Waiting',date:day(-1)}],
+staff:[{name:'Sivakumar R',role:'Owner',active:true},{name:'Technician A',role:'Technician',active:true},{name:'Technician B',role:'Technician',active:true},{name:'Counter staff',role:'Staff',active:true}],
+orders:[
+{id:'SBN-1043',who:'Demo Customer',phone:'90000 00001',addr:'Sample Street, Velachery',items:[{pid:'b1',name:SEED_P[0].name,qty:1,price:18900}],pay:'Cash on delivery',status:2,date:day(-1)},
+{id:'SBN-1042',who:'Sample Traders',phone:'90000 00002',addr:'Sample Road, Guindy',items:[{pid:'b5',name:SEED_P[4].name,qty:8,price:2900}],pay:'UPI on delivery',status:0,date:day(-1)},
+{id:'SBN-1041',who:'Sample Clinic',phone:'90000 00003',addr:'Sample Nagar, Adyar',items:[{pid:'u2',name:'APC 3 kVA online UPS',qty:1,price:46500}],pay:'Online (simulated)',status:3,date:day(-4)}],
+quotes:[{id:'Q-208',who:'Sample Apartments',phone:'90000 00004',item:'25 kVA silent diesel generator',note:'Backup for lifts and water pumps',status:'New',amount:0,date:day(-1)},
+{id:'Q-207',who:'Demo Customer',phone:'90000 00001',item:'3 kW on-grid rooftop solar system',note:'Independent house, flat terrace',status:'Quoted',amount:185000,date:day(-3)}],
+tickets:[{id:'T-331',who:'Demo Customer',phone:'90000 00001',type:'UPS repair',note:'UPS beeps and shuts down',when:day(1),tech:'',status:'Open'},
+{id:'T-330',who:'Sample Clinic',phone:'90000 00003',type:'Annual maintenance (AMC)',note:'Quarterly visit',when:day(0),tech:'Technician A',status:'Assigned'}],
+amc:[{who:'Sample Clinic',unit:'APC 3 kVA online UPS',due:day(6),end:day(200)},{who:'Demo Customer',unit:'Inverter and 220Ah battery',due:day(21),end:day(90)},{who:'Sample Traders',unit:'Battery bank, 16 x 26Ah',due:day(-2),end:day(25)}],
+store:{phone:'080475 49763',email:'To be confirmed',hours:'To be confirmed',showPrices:true},
+seq:1044,eseq:13,qseq:209,tseq:332});
+
+const KEY='sbn-demo-v3';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.products)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const UI={psearch:'',pcat:'',brands:[],sort:'pop',q:'',stock:false,loads:{fan:3,light:5,tv:1,router:1},hours:3,menu:false,tab:'orders',err:'',next:'',edit:null,pf:''};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rs=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const dt=s=>s?new Date(s+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):'';
+const prod=id=>S.products.find(p=>p.id===id);
+const live=()=>S.products.filter(p=>!p.hidden&&!cat(p.cat)[4]);
+const priced=p=>S.store.showPrices&&p.price>0;
+const total=o=>o.items.reduce((a,i)=>a+i.qty*i.price,0);
+const STAT=['Placed','Confirmed','Out for delivery','Delivered'];
+const chip=t=>`<span class="chip ${/Delivered|Resolved|Accepted|In stock|Received|Approved|Closed/.test(t)?'good':/New|Open|Placed|Low|Due|Waiting|Pending/.test(t)?'warn':/Out of|Overdue|Declined/.test(t)?'bad':''}">${t}</span>`;
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2600)}
+const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
+const g=(id,x,y)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${x}"/><stop offset="1" stop-color="${y}"/></linearGradient>`;
+const R=(x,y,w,h,f,r=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const frame=body=>`<svg viewBox="0 0 200 160" aria-hidden="true"><defs>${g('gW','#ffffff','#c9ced8')}${g('gD','#4a5266','#161b28')}${g('gB','#2d5fd0','#0a1d56')}${g('gY','#ffc53d','#d98a00')}</defs><ellipse cx="100" cy="142" rx="78" ry="7" fill="#000" opacity=".12"/>${body}</svg>`;
+const ART={
+cctv:()=>frame(R(40,20,16,52,'url(#gD)')+R(52,62,40,10,'url(#gD)')+`<path d="M66 50l92 8a10 10 0 019 10v26a10 10 0 01-11 10l-90-9z" fill="url(#gW)"/><path d="M58 40l112 10v12L58 52z" fill="#e8ebf1"/><ellipse cx="162" cy="82" rx="13" ry="22" fill="url(#gD)"/><circle cx="163" cy="82" r="9" fill="#0b1020"/><circle cx="160" cy="78" r="3" fill="#7fa8ff"/>`+R(44,112,112,26,'url(#gD)')+R(54,122,40,5,'#69728a')+`<circle cx="140" cy="125" r="3" fill="#35d07f"/>`),
+dome:()=>frame(R(40,34,120,22,'url(#gW)',10)+`<path d="M52 56h96a48 54 0 01-96 0z" fill="url(#gW)"/><circle cx="100" cy="74" r="30" fill="url(#gD)"/><circle cx="100" cy="78" r="14" fill="#0b1020"/><circle cx="95" cy="72" r="5" fill="#7fa8ff"/>`+R(40,116,120,22,'url(#gD)')+`<circle cx="144" cy="127" r="3" fill="#35d07f"/>`),
+dg:()=>frame(R(22,50,156,82,'url(#gY)',5)+R(18,42,164,12,'#b97500')+R(22,132,156,9,'url(#gD)',1)+[0,1,2,3,4,5,6,7].map(i=>R(34,64+i*8,50,3,'#8a5a00',1)).join('')+R(96,62,34,62,'#f0a50e')+R(134,62,34,62,'#f0a50e')+R(142,72,20,16,'url(#gD)')+`<circle cx="147" cy="100" r="4" fill="#c0392b"/><circle cx="158" cy="100" r="4" fill="#2e9e5b"/>`+R(123,88,4,14,'#333')+R(48,22,10,20,'url(#gD)')+R(48,20,26,8,'url(#gD)')),
+solar:()=>frame(`<circle cx="164" cy="30" r="15" fill="url(#gY)"/><path d="M48 48h112l28 70H18z" fill="url(#gB)" stroke="#b9c1d3" stroke-width="4"/><path d="M76 48l-14 70M104 48v70M132 48l14 70M38 72h132M29 94h150" stroke="#a9bdf0" stroke-width="1.5" fill="none"/>`+R(52,118,7,22,'url(#gD)')+R(146,118,7,22,'url(#gD)')),
+stab:()=>frame(R(50,22,100,116,'url(#gW)',6)+`<circle cx="100" cy="64" r="28" fill="#fff" stroke="#8a93a8" stroke-width="3"/><path d="M100 64l17-15" stroke="#b3261e" stroke-width="3"/><circle cx="100" cy="64" r="4" fill="#161b28"/>`+R(66,104,36,16,'url(#gD)')+`<circle cx="128" cy="112" r="8" fill="#2e9e5b"/>`),
+ups:()=>frame(R(66,14,68,126,'url(#gD)',6)+R(78,28,44,28,'#2d5fd0')+`<path d="M84 44h10l5-10 6 17 5-7h8" stroke="#fff" stroke-width="2" fill="none"/><circle cx="100" cy="70" r="5" fill="#35d07f"/>`+[0,1,2,3,4,5].map(i=>R(78,86+i*8,44,3,'#69728a',1)).join('')),
+inverter:()=>frame(R(24,54,152,74,'url(#gD)',9)+R(40,68,54,28,'#2d5fd0')+`<circle cx="126" cy="82" r="8" fill="url(#gY)"/><circle cx="150" cy="82" r="5" fill="#35d07f"/>`+R(40,108,120,4,'#69728a')),
+battery:()=>frame(R(42,46,116,92,'url(#gW)',6)+R(42,46,116,22,'url(#gB)',6)+R(58,32,18,14,'url(#gD)')+R(124,32,18,14,'url(#gD)')+R(42,88,116,26,'url(#gY)',0)),
+service:()=>frame(`<path d="M132 22a30 30 0 00-33 41L50 112a12 12 0 0017 17l49-49a30 30 0 0040-38l-19 19-19-4-4-19z" fill="url(#gD)"/>`)};
+const artFor=p=>p.id==='c2'?'dome':({ups:'ups',battery:'battery',inverter:'inverter',stabilizer:'stab',cctv:'cctv',solar:'solar',dg:'dg'})[p.cat];
+const drawn=k=>(ART[k]||ART.ups)()+'<span class="tag">Illustration</span>';
+window.drawn=drawn;
+const pic=(img,alt='',art='ups',cls='')=>`<div class="pic ${cls}">${img?`<img src="${esc(img)}" alt="${esc(alt)}" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML=window.drawn('${art}')">`:drawn(art)}</div>`;
+const logo=()=>`<img src="${LOGO}" alt="SBN Tech Solutions" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=alt>SBN Tech Solutions</span>'">`;
+/* ---------- customer ---------- */
+function header(r){
+ const n=S.cart.reduce((a,c)=>a+c.qty,0);
+ return `<header class="site"><div class="wrap hrow"><a class="logo" href="#home">${logo()}</a>
+ <form class="search" id="searchForm" role="search"><input type="text" id="q" aria-label="Search products" placeholder="Search UPS, battery, CCTV" value="${esc(UI.q)}"><button>Search</button></form>
+ <div class="hact"><a href="#service">Book service</a><a href="#${S.cust?'account':'login'}">${S.cust?'My account':'Log in'}</a><a href="#cart">Cart<span class="count">${n}</span></a></div></div>
+ <nav class="cats" aria-label="Categories"><div class="wrap"><a href="#shop" class="${r[0]==='shop'&&!r[1]?'on':''}">All products</a>${cats().map(c=>`<a href="#shop/${c[0]}" class="${r[1]===c[0]?'on':''}">${c[1]}</a>`).join('')}<a href="#about" class="${r[0]==='about'?'on':''}">Contact</a></div></nav></header>`;
+}
+function footer(){
+ return `<footer><div class="wrap"><div class="fg"><div><h4>SBN Tech Solutions</h4><p>UPS systems, inverters and batteries, stabilizers, CCTV, solar and diesel generators, with repair, maintenance and rental.</p></div>
+ <div><h4>Shop</h4>${cats().map(c=>`<a href="#shop/${c[0]}">${c[1]}</a>`).join('')}</div>
+ <div><h4>Help</h4><a href="#service">Book service</a><a href="#quote">Ask for a quote</a><a href="#track">Track an order</a><a href="#about">Contact us</a></div>
+ <div><h4>Visit</h4><p>No. 4/B, Kambar Street, Nehru Nagar, Velachery Checkpost, Chennai 600042</p><p>Phone ${esc(S.store.phone)}<br>Hours: ${esc(S.store.hours)}</p></div></div>
+ <div class="base">GST 33EFQPS8022M1ZR. Demo prototype: prices, stock, orders and names of customers are sample data.</div></div></footer>`;
+}
+const card=p=>`<article class="prod"><a href="#product/${p.id}" aria-label="${esc(p.name)}">${pic(p.img,p.name,artFor(p))}</a><h4><a href="#product/${p.id}">${esc(p.name)}</a></h4>
+ <div class="small mute" style="margin:2px 0 8px">${p.stock<1?'Out of stock':p.stock<4?'Only '+p.stock+' left':esc(cat(p.cat)[1])}</div>
+ <div class="row">${priced(p)?`<span class="price">${rs(p.price)}</span><button class="btn sm" data-act="add" data-id="${p.id}" ${p.stock<1?'disabled':''}>Add to cart</button>`:`<span class="price ask">Price on request</span><button class="btn sm line" data-act="askq" data-id="${p.id}">Get quote</button>`}</div></article>`;
+
+const LOADS=[['fan','Ceiling fan',70],['light','LED light',12],['tv','LED TV',100],['router','Wi-Fi router',15],['pc','Desktop computer',200],['fridge','Refrigerator',200],['cam','CCTV set',40],['pump','Water pump (1 HP)',750]];
+function calc(){
+ const w=LOADS.reduce((a,l)=>a+(UI.loads[l[0]]||0)*l[2],0), va=Math.ceil(w/0.8*1.2/50)*50, ah=Math.ceil(w*UI.hours/(12*0.8*0.8)/5)*5;
+ let html;
+ if(!w) html='<span>Switch on at least one item to see a suggestion.</span>';
+ else if(w<=650&&ah<=220&&!UI.loads.pump&&!UI.loads.fridge){
+  const inv=prod(w<=450?'i1':'i2'), bat=prod(ah<=150?'b2':ah<=180?'b3':'b1');
+  if(S.store.showPrices&&inv&&bat&&!inv.hidden&&!bat.hidden&&inv.price&&bat.price&&inv.stock>0&&bat.stock>0) html=`<span><b>${esc(inv.name)}</b><br>with ${esc(bat.name)}<br><span class="price">${rs(inv.price+bat.price)}</span></span><button class="btn amber" data-act="addset" data-a="${inv.id}" data-b="${bat.id}">Add both to cart</button>`;
+ }
+ if(!html) html=`<span><b>This load needs a site check.</b><br><span class="mute small">A larger UPS, battery bank or generator may suit it better.</span></span><button class="btn amber" data-act="loadq">Ask for a quote</button>`;
+ return `<div class="meters"><div>Running load<b>${w} W</b></div><div>UPS size, at least<b>${va} VA</b></div><div>12 V battery, about<b>${ah} Ah</b></div></div><div class="suggest">${html}</div>`;
+}
+function board(){
+ return `<div class="board" id="board"><div class="board-h"><h3>What must stay on in a power cut?</h3><span class="small mute">Flip the switches</span></div>
+ <div class="breakers">${LOADS.map(([k,l,w])=>{const q=UI.loads[k]||0;return `<div class="mcb" aria-pressed="${q>0}" style="${q?'background:#fff3df':''}"><button class="slot" style="border:0;cursor:pointer" data-act="sw" data-k="${k}" aria-pressed="${q>0}" aria-label="${l}"><i style="${q?'bottom:19px;background:#ff9b0f':''}"></i></button><b>${l}</b><span class="qty">${q?`<button class="btn sm line" style="padding:0 8px" data-act="lq" data-k="${k}" data-d="-1" aria-label="Fewer ${l}">−</button><span class="num">${q}</span><button class="btn sm line" style="padding:0 8px" data-act="lq" data-k="${k}" data-d="1" aria-label="More ${l}">+</button>`:`<small>${w} W each</small>`}</span></div>`}).join('')}</div>
+ <div class="hours"><label for="hrs"><b>Backup needed: <span id="hv">${UI.hours}</span> hours</b></label><input type="range" id="hrs" min="1" max="8" value="${UI.hours}"></div>
+ <div class="reading" id="reading" aria-live="polite">${calc()}</div><div class="small mute" style="padding:8px 10px 2px">A rough estimate. Our technician confirms the size before you buy.</div></div>`;
+}
+const N='#0a1d56',A='#ff9b0f',W='#fff';
+const svg=(b,v)=>`<svg viewBox="${v}" aria-hidden="true" stroke="${N}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none">${b}</svg>`;
+const SCENE={
+cctv:()=>svg(`<path d="M20 160h300M50 160V70l70-36 70 36v90M102 160v-46h36v46"/><rect x="66" y="84" width="24" height="22" fill="${W}"/><rect x="150" y="84" width="24" height="22" fill="${W}"/><path d="M190 76l30-6 6 18-30 8z" fill="${N}"/><path d="M226 88l86 46M222 94l50 62" stroke="${A}" stroke-dasharray="6 7"/>`,'0 0 340 180'),
+solar:()=>svg(`<circle cx="276" cy="40" r="22" fill="${A}" stroke="none"/><path d="M20 160h300M50 160V96h200v64M90 160v-34h30v34M170 124h42v20h-42z"/>${[0,1,2,3].map(i=>`<path d="M${62+i*45} 62h36l-9 32h-36z" fill="${N}"/>`).join('')}`,'0 0 340 180'),
+dg:()=>svg(`<path d="M20 160h300"/><rect x="60" y="70" width="190" height="80" rx="5" fill="${W}"/><path d="M76 90h60M76 102h60M76 114h60M76 126h60"/><rect x="156" y="88" width="48" height="34" fill="${N}"/><circle cx="228" cy="105" r="10" fill="${A}"/><path d="M82 150v10M228 150v10M208 70V38h28M250 120h40v40M168 105h24"/>`,'0 0 340 180')};
+
+function vHome(){
+ const feat=['b1','i1','b5','c1','u2','b3','i3','c2'].map(prod).filter(p=>p&&!p.hidden);
+ const F=[['cctv','CCTV for homes, shops and offices','Camera kits with recorder, installed and set up on your phone. Larger sites get a layout after a visit.'],['solar','Rooftop solar','Panels on their own or complete on-grid and hybrid systems, sized from your electricity bill and roof space.'],['dg','Silent diesel generators','For apartments, clinics and factories that cannot stop. We size the set to your connected load.']];
+ const ban=S.banners.find(x=>x.live);
+ return `${ban?`<div class="banner"><div class="wrap"><b>${esc(ban.title)}</b><span>${esc(ban.text)}</span></div></div>`:''}<div class="hero"><div class="wrap"><div><h1>Keep it running when the power goes.</h1><p>SBN Tech Solutions has supplied and serviced UPS systems, inverters and batteries from Velachery, Chennai since 2017.</p><div class="btns"><a class="btn amber" href="#shop">Shop products</a><a class="btn line" href="#service">Book a repair or AMC</a></div></div>${board()}</div></div>
+ <section class="band"><div class="wrap"><div class="head"><h2>What we supply</h2></div><div class="index">${cats().map(c=>`<a href="#shop/${c[0]}">${pic(PH[c[3]],c[1],artFor({cat:c[0]}))}<span><b>${c[1]}</b><span class="small mute">${c[2]}</span></span></a>`).join('')}<a href="#service">${pic('','','service')}<span><b>Repair, AMC and rental</b><span class="small mute">For UPS and battery banks</span></span></a></div></div></section>
+ <section class="band white"><div class="wrap"><div class="head"><h2>Often ordered</h2><a href="#shop">See all products</a></div><div class="grid">${feat.map(card).join('')}</div></div></section>
+ <section class="band"><div class="wrap">${F.filter(f=>!cat(f[0])[4]).map(([c,h,t])=>`<div class="feature"><div class="art">${SCENE[c]()}</div><div><h2>${h}</h2><p style="margin-top:10px">${t}</p><ul class="list">${live().filter(p=>p.cat===c).slice(0,3).map(p=>`<li><a href="#product/${p.id}">${esc(p.name)}</a><span class="mute small" style="white-space:nowrap">${priced(p)?rs(p.price):'On request'}</span></li>`).join('')}</ul><a class="btn" href="#shop/${c}">View ${cat(c)[1].toLowerCase().replace('cctv','CCTV')}</a></div></div>`).join('')}</div></section>
+ <section class="band white"><div class="wrap"><div class="head"><h2>Service after the sale</h2></div>${SERVICES.map(s=>`<div class="svc"><h3>${s[0]}</h3><p>${s[1]}</p><button class="btn sm line" data-act="svc" data-v="${s[0]}">Book</button></div>`).join('')}</div></section>
+ <section class="band"><div class="wrap"><div class="head"><h2>Brands we deal in</h2></div><div class="brands">${['Luminous','Exide','APC','Microtek','Amaron','Eaton','Vertiv','Numeric','Delta','Rocket','Yuasa'].map(b=>`<span>${b}</span>`).join('')}</div></div></section>`;
+}
+function vShop(c){
+ if(c&&cat(c)[4])c='';
+ let all=live().filter(p=>!c||p.cat===c);
+ const brands=[...new Set(all.map(p=>p.brand))].filter(b=>b!=='To be confirmed').sort();
+ const q=UI.q.toLowerCase().trim();
+ let list=all.filter(p=>(!UI.brands.length||UI.brands.includes(p.brand))&&(!UI.stock||p.stock>0)&&(!q||(p.name+' '+p.brand+' '+cat(p.cat)[1]).toLowerCase().includes(q)));
+ if(UI.sort==='lo')list.sort((a,b)=>(a.price||1e12)-(b.price||1e12));
+ if(UI.sort==='hi')list.sort((a,b)=>b.price-a.price);
+ return `<div class="wrap page"><div class="crumbs"><a href="#home">Home</a> / ${c?cat(c)[1]:'All products'}</div><h2 style="margin-bottom:18px">${c?cat(c)[1]:q?'Results for “'+esc(UI.q)+'”':'All products'}</h2>
+ <div class="cols"><aside class="filters"><h4>Category</h4><select id="catsel" aria-label="Category"><option value="">All categories</option>${cats().map(x=>`<option value="${x[0]}" ${x[0]===c?'selected':''}>${x[1]}</option>`).join('')}</select>
+ ${brands.length?`<h4>Brand</h4>${brands.map(b=>`<label><input type="checkbox" data-brand="${b}" ${UI.brands.includes(b)?'checked':''}>${b}</label>`).join('')}`:''}<h4>Availability</h4><label><input type="checkbox" id="instock" ${UI.stock?'checked':''}>In stock only</label></aside>
+ <div><div class="toolbar"><span class="mute">${list.length} product${list.length===1?'':'s'}</span><select id="sort" aria-label="Sort"><option value="pop">Featured order</option><option value="lo" ${UI.sort==='lo'?'selected':''}>Price, low to high</option><option value="hi" ${UI.sort==='hi'?'selected':''}>Price, high to low</option></select></div>
+ ${list.length?`<div class="grid three">${list.map(card).join('')}</div>`:`<div class="empty"><p style="margin:0 auto 12px">No products match these filters.</p><button class="btn" data-act="clear">Clear filters</button></div>`}</div></div></div>`;
+}
+function vProduct(id){
+ const p=prod(id);if(!p||!live().includes(p))return vShop();
+ const rv=S.reviews.filter(x=>x.pid===p.id&&x.status==='Approved');
+ const rel=live().filter(x=>x.cat===p.cat&&x.id!==p.id).slice(0,4);
+ return `<div class="wrap page"><div class="crumbs"><a href="#home">Home</a> / <a href="#shop/${p.cat}">${cat(p.cat)[1]}</a></div><div class="detail"><div>${pic(p.img,p.name,artFor(p))}</div><div><h2>${esc(p.name)}</h2>
+ <p style="margin:12px 0">${chip(p.stock<1?'Out of stock':p.stock<4?'Low stock':'In stock')}</p>
+ ${priced(p)?`<div class="price" style="font-size:30px">${rs(p.price)}</div><div class="small mute">Sample price. Tax and installation terms to be confirmed.</div>`:`<div class="price ask" style="font-size:20px">Price on request</div><div class="small mute">Priced after we know your load and site.</div>`}
+ <table class="spec"><tbody><tr><td>Brand</td><td>${esc(p.brand)}</td></tr>${Object.entries(p.specs).map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}<tr><td>Warranty</td><td>As per maker, to be confirmed</td></tr></tbody></table>
+ <div style="display:flex;gap:10px;flex-wrap:wrap">${priced(p)?`<button class="btn amber" data-act="add" data-id="${p.id}" ${p.stock<1?'disabled':''}>Add to cart</button><button class="btn line" data-act="askq" data-id="${p.id}">Ask for bulk price</button>`:`<button class="btn amber" data-act="askq" data-id="${p.id}">Get quote</button>`}</div></div></div>
+ <div class="half" style="margin-top:36px"><div><h3>Customer reviews</h3>${rv.length?`<ul class="list">${rv.map(x=>`<li><span><b>${esc(x.who)}</b>, ${x.stars} out of 5<br>${esc(x.text)}</span></li>`).join('')}</ul>`:'<p class="mute" style="margin-top:8px">No reviews yet.</p>'}</div>
+ <form id="reviewForm" class="panel" data-id="${p.id}" novalidate><h3 style="margin-bottom:10px">Write a review</h3><div class="fgrid"><label class="f">Name<input type="text" name="who" value="${esc(S.cust?.name||'')}"></label><label class="f">Rating<select name="stars">${[5,4,3,2,1].map(n=>`<option value="${n}">${n} out of 5</option>`).join('')}</select></label></div><label class="f">Review<textarea name="text" rows="2"></textarea></label><div class="err" id="ferr"></div><button class="btn line">Send review</button></form></div>
+ ${rel.length?`<div class="head" style="margin-top:44px"><h3>More in ${cat(p.cat)[1]}</h3></div><div class="grid">${rel.map(card).join('')}</div>`:''}</div>`;
+}
+const cartTotal=()=>S.cart.reduce((a,c)=>a+c.qty*(prod(c.id)?.price||0),0);
+const summary=btn=>`<div class="panel"><h3 style="margin-bottom:10px">Order summary</h3><div class="sum"><span>Items</span><span>${rs(cartTotal())}</span></div><div class="sum"><span>Delivery</span><span class="mute">Confirmed by phone</span></div><div class="sum total"><span>Total</span><span>${rs(cartTotal())}</span></div>${btn}</div>`;
+function vCart(){
+ if(!S.cart.length)return `<div class="wrap page"><h2>Your cart</h2><div class="empty" style="margin-top:18px"><p style="margin:0 auto 12px">Your cart is empty.</p><a class="btn" href="#shop">Shop products</a></div></div>`;
+ return `<div class="wrap page"><h2 style="margin-bottom:18px">Your cart</h2><div class="two"><div class="panel">${S.cart.map(c=>{const p=prod(c.id);return `<div class="line-item">${pic(p.img,p.name,artFor(p))}<div><b>${esc(p.name)}</b><div class="mute small">${rs(p.price)} each</div><div style="margin-top:6px"><span class="step"><button data-act="cq" data-id="${p.id}" data-d="-1" aria-label="Decrease quantity">−</button><span>${c.qty}</span><button data-act="cq" data-id="${p.id}" data-d="1" aria-label="Increase quantity">+</button></span><button class="linkbtn small" data-act="rm" data-id="${p.id}">Remove</button></div></div><span class="price">${rs(p.price*c.qty)}</span></div>`}).join('')}</div>${summary(`<a class="btn amber block" style="margin-top:14px" href="#checkout">Go to checkout</a>`)}</div></div>`;
+}
+function vCheckout(){
+ if(!S.cart.length)return vCart();
+ if(!S.cust){UI.next='checkout';return vLogin('Log in to place your order')}
+ return `<div class="wrap page"><h2 style="margin-bottom:18px">Checkout</h2><form id="checkoutForm" class="two" novalidate><div class="panel"><h3 style="margin-bottom:12px">Delivery details</h3><div class="fgrid"><label class="f">Name<input type="text" name="who" value="${esc(S.cust.name)}"></label><label class="f">Mobile number<input type="tel" name="phone" value="${esc(S.cust.phone)}"></label></div><label class="f">Address<textarea name="addr" rows="3">Sample Street, Velachery, Chennai 600042</textarea></label>
+ <h3 style="margin:8px 0">Payment</h3>${['Cash on delivery','UPI on delivery','Online (simulated)'].map((m,i)=>`<label style="display:flex;gap:8px;padding:5px 0"><input type="radio" name="pay" value="${m}" ${i?'':'checked'}>${m}</label>`).join('')}<p class="small mute">The live store can connect a payment gateway such as Razorpay. This demo asks for no card or UPI details.</p><div class="err" id="ferr"></div></div>${summary('<button class="btn amber block" style="margin-top:14px">Place order</button>')}</form></div>`;
+}
+const track=o=>`<ol class="track">${STAT.map((s,i)=>`<li class="${i<=o.status?'done':''}">${s}</li>`).join('')}</ol>`;
+const orderBox=o=>`<div class="panel" style="margin-bottom:14px"><div class="head" style="margin:0"><h3>${o.id}</h3><span class="mute">${dt(o.date)}, ${rs(total(o))}, ${o.pay}</span></div>${o.items.map(i=>`<div class="small">${i.qty} × ${esc(i.name)}</div>`).join('')}${track(o)}</div>`;
+function vDone(id){const o=S.orders.find(x=>x.id===id);return `<div class="wrap page" style="max-width:760px"><h2>Order placed</h2><p style="margin:10px 0 18px">This is a demo order, so nothing will be delivered or charged. Switch to the admin panel to see it arrive.</p>${o?orderBox(o):''}<a class="btn" href="#account">View my orders</a></div>`}
+function vTrack(id){
+ const o=S.orders.find(x=>x.id.toLowerCase()===(id||'').toLowerCase());
+ return `<div class="wrap page" style="max-width:760px"><h2>Track an order</h2><form id="trackForm" style="display:flex;gap:8px;margin:16px 0"><input type="text" name="id" aria-label="Order number" placeholder="Order number, for example SBN-1043" value="${esc(id||'')}" style="flex:1;min-width:0"><button class="btn">Track</button></form>${o?orderBox(o):id?'<div class="empty">No order with that number. Check it and try again.</div>':''}</div>`;
+}
+function vLogin(title){
+ return `<div class="wrap page"><form class="panel login" id="custLogin" novalidate><h2 style="margin-bottom:6px">${title||'Customer log in'}</h2><p class="mute small">Demo account is filled in. Do not enter a real password.</p><label class="f">Mobile number<input type="tel" name="phone" value="90000 00001" autocomplete="off"></label><label class="f">Demo password<input type="text" name="pass" value="demo123" autocomplete="off"></label><div class="err">${UI.err}</div><button class="btn amber block">Log in</button></form></div>`;
+}
+function vAccount(){
+ if(!S.cust){UI.next='account';return vLogin()}
+ const mine=a=>a.filter(x=>x.who===S.cust.name);
+ const T=[['orders','Orders'],['quotes','Quotes'],['tickets','Service requests'],['amc','Maintenance plan']];
+ let body='';
+ const none=(t,h,l)=>`<div class="empty"><p style="margin:0 auto 10px">${t}</p><a class="btn" href="#${h}">${l}</a></div>`;
+ if(UI.tab==='orders')body=mine(S.orders).map(orderBox).join('')||none('No orders yet.','shop','Shop products');
+ if(UI.tab==='quotes')body=mine(S.quotes).map(q=>`<div class="panel" style="margin-bottom:14px"><div class="head" style="margin:0 0 6px"><h3>${esc(q.item)}</h3>${chip(q.status)}</div><div class="mute small">${q.id}, asked on ${dt(q.date)}. ${esc(q.note)}</div>${q.amount?`<p style="margin:10px 0">Quoted price <span class="price">${rs(q.amount)}</span></p>`:'<p class="small" style="margin:8px 0 0">We will call you with a price.</p>'}${q.status==='Quoted'?`<button class="btn sm amber" data-act="accept" data-id="${q.id}">Accept quote</button> <button class="btn sm line" data-act="decline" data-id="${q.id}">Decline</button>`:''}</div>`).join('')||none('No quote requests yet.','quote','Ask for a quote');
+ if(UI.tab==='tickets')body=mine(S.tickets).map(t=>`<div class="panel" style="margin-bottom:14px"><div class="head" style="margin:0 0 6px"><h3>${t.type}</h3>${chip(t.status)}</div><div class="mute small">${t.id}, visit ${dt(t.when)}${t.tech?', '+t.tech:''}</div><p style="margin:8px 0 0">${esc(t.note)}</p></div>`).join('')||none('No service requests yet.','service','Book service');
+ if(UI.tab==='amc')body=mine(S.amc).map(a=>`<div class="panel" style="margin-bottom:14px"><h3>${esc(a.unit)}</h3><table class="spec"><tr><td>Next service visit</td><td>${dt(a.due)}</td></tr><tr><td>Plan ends</td><td>${dt(a.end)}</td></tr></table></div>`).join('')||none('No maintenance plan yet.','service','Ask about AMC');
+ return `<div class="wrap page" style="max-width:860px"><div class="head" style="margin:0"><h2>${esc(S.cust.name)}</h2><button class="linkbtn" data-act="custout">Log out</button></div><div class="tabs" role="tablist">${T.map(([k,l])=>`<button role="tab" aria-selected="${UI.tab===k}" data-act="tab" data-v="${k}">${l}</button>`).join('')}</div>${body}</div>`;
+}
+const who=()=>`<div class="fgrid"><label class="f">Name<input type="text" name="who" value="${esc(S.cust?.name||'')}"></label><label class="f">Mobile number<input type="tel" name="phone" value="${esc(S.cust?.phone||'')}"></label></div>`;
+function vQuote(){
+ return `<div class="wrap page" style="max-width:680px"><h2>Ask for a quote</h2><p style="margin:8px 0 16px">Tell us what you need to power or protect. We call back with a price or arrange a site visit.</p><form id="quoteForm" class="panel" novalidate>${who()}<label class="f">Product or requirement<input type="text" name="item" value="${esc(UI.pf)}" placeholder="For example, solar for a 2 floor house"></label><label class="f">Details<textarea name="note" rows="3"></textarea></label><div class="err" id="ferr"></div><button class="btn amber">Send request</button></form></div>`;
+}
+function vService(){
+ return `<div class="wrap page" style="max-width:680px"><h2>Book service</h2><p style="margin:8px 0 16px">Repair, maintenance, rental or installation.</p><form id="serviceForm" class="panel" novalidate><label class="f">Service<select name="type">${SERVICES.map(s=>`<option ${UI.pf===s[0]?'selected':''}>${s[0]}</option>`).join('')}</select></label>${who()}<label class="f">Preferred visit date<input type="date" name="when" value="${day(1)}" min="${day(0)}"></label><label class="f">What is the problem or requirement?<textarea name="note" rows="3"></textarea></label><div class="err" id="ferr"></div><button class="btn amber">Book visit</button></form></div>`;
+}
+function vAbout(){
+ const rows=[['Business','Trader and retailer, proprietorship'],['Owner','Sivakumar R'],['Founded','2017'],['Team','Up to 10 people'],['GST number','33EFQPS8022M1ZR'],['Banker','HDFC Bank']];
+ const c=[['Address','No. 4/B, Kambar Street, Nehru Nagar, Velachery Checkpost, Chennai 600042'],['Phone',S.store.phone],['Email',S.store.email],['Opening hours',S.store.hours]];
+ const t=a=>`<table class="spec">${a.map(([k,v])=>`<tr><td>${k}</td><td>${esc(v)}</td></tr>`).join('')}</table>`;
+ return `<div class="wrap page"><h2>About SBN Tech Solutions</h2><p style="margin-top:12px">We sell and service power backup equipment from Velachery: online UPS systems, home inverters, tubular and SMF batteries and stabilizers. CCTV, solar and diesel generators are now part of the range.</p><div class="half" style="margin-top:20px"><div class="panel"><h3>Company</h3>${t(rows)}</div><div class="panel"><h3>Contact</h3>${t(c)}<a class="btn" href="https://www.google.com/maps/search/?api=1&query=Kambar+Street+Nehru+Nagar+Velachery+Chennai+600042" target="_blank" rel="noopener">Open in Maps</a> <a class="btn line" href="#quote">Ask for a quote</a></div></div><form id="enquiryForm" class="panel" style="margin-top:20px;max-width:680px" novalidate><h3 style="margin-bottom:12px">Send an enquiry</h3>${who()}<label class="f">Message<textarea name="msg" rows="3"></textarea></label><div class="err" id="ferr"></div><button class="btn amber">Send enquiry</button></form></div>`;
+}
+/* ---------- admin ---------- */
+const ANAV=[['dash','Dashboard'],['products','Products'],['categories','Categories'],['orders','Orders'],['enquiries','Enquiries'],['tickets','Service board'],['quotes','Quotes'],['amc','AMC visits'],['banners','Banners and offers'],['reviews','Reviews'],['customers','Customers'],['payments','Payments',1],['staff','Staff and roles',1],['settings','Settings',1]];
+const table=(h,rows,empty)=>rows.length?`<div class="panel tw"><table class="data"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td data-l="${h[i]}"><span>${c}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div>`:`<div class="empty">${empty}</div>`;
+const sel=(attr,opts,v)=>`<select ${attr}>${opts.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+const days=d=>Math.round((new Date(d)-new Date(day(0)))/864e5);
+const orderRows=list=>list.map(o=>[`<a href="#admin/order/${o.id}" style="text-decoration:underline;font-weight:650">${o.id}</a>`,esc(o.who),dt(o.date),rs(total(o)),o.pay,sel(`data-order="${o.id}" aria-label="Status of ${o.id}"`,STAT,STAT[o.status])]);
+const OH=['Order','Customer','Date','Amount','Payment','Status'];
+function aDash(){
+ const sales=S.orders.reduce((a,o)=>a+total(o),0),nq=S.quotes.filter(q=>q.status==='New').length,ot=S.tickets.filter(t=>t.status!=='Resolved').length,pend=S.orders.filter(o=>o.status<3).length;
+ const byCat=S.cats.map(x=>cat(x.id)).map(c=>[c,S.orders.reduce((a,o)=>a+o.items.reduce((x,i)=>x+(prod(i.pid)?.cat===c[0]?i.qty*i.price:0),0),0)]);
+ const max=Math.max(1,...byCat.map(b=>b[1]));
+ const low=S.products.filter(p=>p.stock<4&&p.price), due=S.amc.filter(a=>days(a.due)<=7);
+ return `<h2>Today at the shop</h2><div class="stats"><a href="#admin/orders">Order value<b>${rs(sales)}</b></a><a href="#admin/orders">Orders to deliver<b>${pend}</b></a><a href="#admin/quotes">New quote requests<b>${nq}</b></a><a href="#admin/tickets">Open service jobs<b>${ot}</b></a></div>
+ <div class="half" style="margin-bottom:20px"><div class="panel"><h3>Order value by category</h3><div class="bars">${byCat.map(([c,v])=>`<div title="${c[1]}: ${rs(v)}"><span class="num">${v?Math.round(v/1000)+'k':'0'}</span><i style="height:${Math.max(2,v/max*110)}px"></i><span>${{ups:'UPS',battery:'Battery',inverter:'Inverter',stabilizer:'Stab.',cctv:'CCTV',solar:'Solar',dg:'DG'}[c[0]]}</span></div>`).join('')}</div></div>
+ <div class="panel"><h3>Needs attention</h3><ul class="list">${due.map(a=>`<li><span>AMC visit, ${esc(a.who)}</span>${chip(days(a.due)<0?'Overdue':'Due '+dt(a.due))}</li>`).join('')}${low.map(p=>`<li><span>${esc(p.name)}</span>${chip(p.stock<1?'Out of stock':'Low: '+p.stock)}</li>`).join('')||''}</ul></div></div>
+ <h3 style="margin-bottom:10px">Latest orders</h3>${table(OH,orderRows(S.orders.slice(0,4)),'No orders yet.')}`;
+}
+function aOrder(id){
+ const o=S.orders.find(x=>x.id===id);if(!o)return aDash();
+ return `<div class="crumbs"><a href="#admin/orders">Orders</a> / ${o.id}</div><h2>Order ${o.id}</h2><div class="two"><div class="panel">${table(['Item','Qty','Price','Amount'],o.items.map(i=>[esc(i.name),i.qty,rs(i.price),rs(i.qty*i.price)]),'')}<div class="sum total"><span>Total</span><span>${rs(total(o))}</span></div>${track(o)}<label class="f">Update status${sel(`data-order="${o.id}"`,STAT,STAT[o.status])}</label></div><div class="panel"><h3>Customer</h3><p style="margin-top:8px">${esc(o.who)}<br>${esc(o.phone)}<br>${esc(o.addr)}</p><p class="mute">${o.pay}, ${dt(o.date)}</p></div></div>`;
+}
+function aQuotes(){
+ return `<h2>Quote requests</h2>${table(['Request','Customer','Requirement','Status','Price (₹)'],S.quotes.map(q=>[`${q.id}<br><span class="small mute">${dt(q.date)}</span>`,`${esc(q.who)}<br><span class="small mute">${esc(q.phone)}</span>`,`${esc(q.item)}<br><span class="small mute">${esc(q.note)}</span>`,chip(q.status),q.status==='Accepted'?rs(q.amount):`<form class="qf" data-id="${q.id}" style="display:flex;gap:6px"><input type="number" min="1" name="amt" value="${q.amount||''}" style="width:105px" aria-label="Price for ${q.id}"><button class="btn sm">Send</button></form>`]),'No quote requests.')}`;
+}
+const JOB=['Open','Assigned','In progress','Resolved'];
+function aTickets(){
+ const techs=['Not assigned',...S.staff.filter(x=>x.role==='Technician'&&x.active).map(x=>x.name)];
+ return `<h2>Service board</h2><div class="board4">${JOB.map(st=>{const l=S.tickets.filter(t=>t.status===st);return `<div class="col"><h4>${st} (${l.length})</h4>${l.map(t=>`<div class="job"><b>${t.type}</b><br>${esc(t.who)}, ${esc(t.phone)}<br><span class="mute">${esc(t.note)}</span><br>Visit ${dt(t.when)}${sel(`data-tech="${t.id}" aria-label="Technician for ${t.id}"`,techs.includes(t.tech||'Not assigned')?techs:[...techs,t.tech],t.tech||'Not assigned')}${sel(`data-ticket="${t.id}" aria-label="Status of ${t.id}"`,JOB,t.status)}</div>`).join('')||'<p class="small mute">No jobs here.</p>'}</div>`}).join('')}</div>`;
+}
+function aAmc(){
+ return `<h2>AMC visits</h2>${table(['Customer','Equipment','Next visit','Plan ends','Action'],[...S.amc].sort((a,b)=>a.due.localeCompare(b.due)).map(a=>[esc(a.who),esc(a.unit),`${dt(a.due)} ${days(a.due)<0?chip('Overdue'):''}`,dt(a.end),`<button class="btn sm line" data-act="visit" data-i="${S.amc.indexOf(a)}">Mark visit done</button>`]),'No AMC plans.')}`;
+}
+function aProducts(){
+ if(UI.edit!==null){
+  const p=prod(UI.edit)||{name:'',cat:'battery',brand:'',price:'',stock:1};
+  return `<h2>${UI.edit?'Edit product':'Add product'}</h2><form id="productForm" class="panel" style="max-width:640px" novalidate><label class="f">Product name<input type="text" name="name" value="${esc(p.name)}"></label><div class="fgrid"><label class="f">Category<select name="cat">${S.cats.map(x=>cat(x.id)).map(c=>`<option value="${c[0]}" ${p.cat===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select></label><label class="f">Brand<input type="text" name="brand" value="${esc(p.brand)}"></label><label class="f">Price in ₹ (0 shows “Price on request”)<input type="number" name="price" min="0" value="${p.price}"></label><label class="f">Stock<input type="number" name="stock" min="0" value="${p.stock}"></label></div><label class="f">Product photo<input type="file" name="photo" accept="image/*"></label><div class="err" id="ferr"></div><button class="btn">Save product</button> <button type="button" class="btn line" data-act="canceledit">Cancel</button></form>`;
+ }
+ return `<div class="head"><h2 style="margin:0">Products</h2><button class="btn amber" data-act="edit" data-id="">Add product</button></div><div class="bar"><input type="text" id="psearch" placeholder="Search products" aria-label="Search products" value="${esc(UI.psearch)}"><select id="pcat" aria-label="Filter by category"><option value="">All categories</option>${S.cats.map(c=>`<option value="${c.id}" ${UI.pcat===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div><div id="plist">${prodTable()}</div>`;
+}
+function prodTable(){
+ const l=S.products.filter(p=>(!UI.pcat||p.cat===UI.pcat)&&p.name.toLowerCase().includes(UI.psearch.toLowerCase()));
+ return table(['Photo','Product','Category','Price','Stock','On site','Edit'],l.map(p=>[`<div style="width:52px;height:52px">${pic(p.img,'',artFor(p)).replace('class="pic ','style="width:52px;height:52px" class="pic ')}</div>`,esc(p.name),esc(cat(p.cat)[1]),p.price?rs(p.price):'On request',p.stock<4?chip('Low: '+p.stock):p.stock,`<button class="btn sm line" data-act="hide" data-id="${p.id}">${p.hidden?'Hidden':'Shown'}</button>`,`<button class="btn sm" data-act="edit" data-id="${p.id}">Edit</button>`]),'No products match.');
+}
+function aCategories(){
+ return `<h2>Categories</h2>${table(['Name','Short description','Products','On site','Save'],S.cats.map(c=>[`<input type="text" id="cn-${c.id}" value="${esc(c.name)}" aria-label="Name">`,`<input type="text" id="cs-${c.id}" value="${esc(c.sub)}" aria-label="Description">`,S.products.filter(p=>p.cat===c.id).length,`<button class="btn sm line" data-act="cathide" data-id="${c.id}">${c.hidden?'Hidden':'Shown'}</button>`,`<button class="btn sm" data-act="catsave" data-id="${c.id}">Save</button>`]),'')}`;
+}
+function aEnquiries(){
+ return `<h2>Enquiries</h2>${table(['Enquiry','Customer','Message','Status','Reply'],S.enquiries.map(q=>[`${q.id}<br><span class="small mute">${dt(q.date)}</span>`,`${esc(q.who)}<br><span class="small mute">${esc(q.phone)}</span>`,esc(q.msg),sel(`data-enq="${q.id}" aria-label="Status of ${q.id}"`,['New','Contacted','Closed'],q.status),`<a class="btn sm line" href="https://wa.me/?text=${encodeURIComponent('Hello, this is SBN Tech Solutions about your enquiry '+q.id+'.')}" target="_blank" rel="noopener">WhatsApp</a>`]),'No enquiries.')}`;
+}
+function aBanners(){
+ return `<h2>Banners and offers</h2><p class="mute">The live banner shows at the top of the customer home page.</p>${table(['Title','Message','Status','Action'],S.banners.map(x=>[esc(x.title),esc(x.text),x.live?'<span class="chip good">Live</span>':'<span class="chip">Off</span>',`<button class="btn sm" data-act="banlive" data-id="${x.id}">${x.live?'Take down':'Make live'}</button> <button class="btn sm line" data-act="bandel" data-id="${x.id}">Delete</button>`]),'No banners.')}<form id="bannerForm" class="panel" style="max-width:640px;margin-top:18px" novalidate><h3 style="margin-bottom:10px">New banner</h3><label class="f">Title<input type="text" name="title"></label><label class="f">Message<input type="text" name="text"></label><div class="err" id="ferr"></div><button class="btn">Add banner</button></form>`;
+}
+function aReviews(){
+ return `<h2>Reviews</h2><p class="mute">Only approved reviews show on product pages.</p>${table(['Product','From','Rating','Review','Status','Action'],S.reviews.map(x=>[esc(prod(x.pid)?.name||''),esc(x.who),x.stars+' / 5',esc(x.text),chip(x.status),`<button class="btn sm" data-act="rev" data-id="${x.id}" data-v="Approved">Approve</button> <button class="btn sm line" data-act="rev" data-id="${x.id}" data-v="Hidden">Hide</button>`]),'No reviews yet.')}`;
+}
+const paid=o=>o.paid||(o.status===3?'Received':'Pending');
+function aPayments(){
+ const sum=s=>S.orders.filter(o=>paid(o)===s).reduce((a,o)=>a+total(o),0);
+ return `<h2>Payments</h2><div class="stats"><a>Received<b>${rs(sum('Received'))}</b></a><a>Pending<b>${rs(sum('Pending'))}</b></a><a>Refunded<b>${rs(sum('Refunded'))}</b></a><a>Orders<b>${S.orders.length}</b></a></div><p class="small mute">Simulated. No money moves in this demo.</p>${table(['Order','Customer','Method','Amount','Status'],S.orders.map(o=>[o.id,esc(o.who),o.pay,rs(total(o)),sel(`data-paid="${o.id}" aria-label="Payment status of ${o.id}"`,['Pending','Received','Refunded'],paid(o))]),'No payments.')}`;
+}
+function aStaff(){
+ return `<h2>Staff and roles</h2>${table(['Name','Role','Access'],S.staff.map((x,i)=>[esc(x.name),x.role==='Owner'?'Owner':sel(`data-role="${i}" aria-label="Role"`,['Staff','Technician'],x.role),x.role==='Owner'?'All screens':`<button class="btn sm line" data-act="staffon" data-id="${i}">${x.active?'Active':'Disabled'}</button>`]),'')}<form id="staffForm" class="panel" style="max-width:640px;margin-top:18px" novalidate><h3 style="margin-bottom:10px">Add staff</h3><div class="fgrid"><label class="f">Name<input type="text" name="name"></label><label class="f">Role<select name="role"><option>Staff</option><option>Technician</option></select></label></div><div class="err" id="ferr"></div><button class="btn">Add</button></form>`;
+}
+function aCustomers(){
+ const m={};[...S.orders,...S.quotes,...S.tickets].forEach(x=>{m[x.who]??={phone:x.phone,o:0,v:0,q:0,t:0};const c=m[x.who];if(x.items){c.o++;c.v+=total(x)}else if(x.item)c.q++;else c.t++});
+ return `<h2>Customers</h2>${table(['Name','Mobile','Orders','Order value','Quotes','Service jobs'],Object.entries(m).map(([n,c])=>[esc(n),esc(c.phone),c.o,rs(c.v),c.q,c.t]),'No customers yet.')}`;
+}
+function aSettings(){
+ return `<h2>Store settings</h2><form id="storeForm" class="panel" style="max-width:640px"><label class="f">Phone<input type="text" name="phone" value="${esc(S.store.phone)}"></label><label class="f">Email<input type="text" name="email" value="${esc(S.store.email)}"></label><label class="f">Opening hours<input type="text" name="hours" value="${esc(S.store.hours)}"></label><label class="check"><input type="checkbox" name="showPrices" ${S.store.showPrices?'checked':''}>Show prices and online ordering on the website</label><button class="btn">Save settings</button></form>`;
+}
+function vAdmin(r){
+ const pg=r[1]||'dash',own=S.role==='Owner',cnt={orders:S.orders.filter(o=>o.status===0).length,quotes:S.quotes.filter(q=>q.status==='New').length,tickets:S.tickets.filter(t=>t.status==='Open').length,enquiries:S.enquiries.filter(q=>q.status==='New').length,reviews:S.reviews.filter(q=>q.status==='Waiting').length};
+ const f={dash:aDash,orders:()=>`<h2>Orders</h2>${table(OH,orderRows(S.orders),'No orders yet.')}`,order:()=>aOrder(r[2]),quotes:aQuotes,tickets:aTickets,amc:aAmc,products:aProducts,categories:aCategories,enquiries:aEnquiries,banners:aBanners,reviews:aReviews,payments:aPayments,staff:aStaff,customers:aCustomers,settings:aSettings}[pg]||aDash;
+ const locked=!own&&ANAV.some(n=>n[0]===pg&&n[2]);
+ return `<div class="adm"><nav class="side" aria-label="Admin"><div class="logo" style="padding:0 18px 12px">${logo()}</div>${ANAV.filter(n=>own||!n[2]).map(([k,l,o])=>`<a href="#admin/${k}" class="${pg===k||(pg==='order'&&k==='orders')?'on':''}"><span>${l}${o?'<span class="owner">Owner</span>':''}</span>${cnt[k]?`<span class="count">${cnt[k]}</span>`:''}</a>`).join('')}</nav><main class="main"><div class="bar" style="justify-content:flex-end"><label for="role">Viewing as</label><select id="role">${['Owner','Staff'].map(x=>`<option ${S.role===x?'selected':''}>${x}</option>`).join('')}</select></div>${locked?'<div class="empty">Only the owner can open this screen.</div>':f()}</main></div>`;
+}
+
+/* ---------- router and events ---------- */
+const route=()=>location.hash.slice(1).split('/');
+function render(){
+ const r=route(),adm=r[0]==='admin';
+ $('#m-shop').setAttribute('aria-pressed',!adm);$('#m-admin').setAttribute('aria-pressed',adm);
+ if(adm){$('#app').innerHTML=vAdmin(r);return}
+ const V={home:vHome,shop:()=>vShop(r[1]&&cat(r[1])?r[1]:''),product:()=>vProduct(r[1]),cart:vCart,checkout:vCheckout,done:()=>vDone(r[1]),track:()=>vTrack(r[1]),login:()=>vLogin(),account:vAccount,quote:vQuote,service:vService,about:vAbout};
+ const body=(V[r[0]]||vHome)();
+ $('#app').innerHTML=header(r)+`<main>${body}</main>`+footer();
+ const on=$('nav.cats a.on');if(on){const p=on.parentNode;p.scrollLeft+=on.getBoundingClientRect().left-p.getBoundingClientRect().left-p.clientWidth/3}
+}
+let last='';
+addEventListener('hashchange',()=>{const r=route();UI.err='';UI.edit=null;if(r.join('/')!==last){if(r[0]==='shop')UI.brands=[];scrollTo({top:0,behavior:'instant'})}last=r.join('/');render()});
+const redraw=()=>{save();render()};
+function addCart(id,n=1){const p=prod(id);if(!priced(p)){toast('Ask for a quote for this item');return false}let c=S.cart.find(x=>x.id===id);if(!c)S.cart.push(c={id,qty:0});if(c.qty+n>p.stock){toast('Only '+p.stock+' in stock');c.qty=p.stock;return false}c.qty+=n;return true}
+const redrawBoard=()=>{$('#board').outerHTML=board()};
+document.addEventListener('click',e=>{
+ if(e.target.id==='m-shop')return go('home');
+ if(e.target.id==='m-admin')return go('admin');
+ const b=e.target.closest('[data-act]');if(!b)return;const d=b.dataset;
+ switch(d.act){
+  case'reset':S=seed();UI.q='';UI.pf='';UI.err='';UI.edit=null;save();go(route()[0]==='admin'?'admin':'home');render();toast('Demo data reset');break;
+  case'add':if(addCart(d.id))toast('Added to cart');redraw();break;
+  case'addset':addCart(d.a);addCart(d.b);save();go('cart');break;
+  case'askq':UI.pf=prod(d.id).name;go('quote');break;
+  case'loadq':UI.pf='Backup for '+LOADS.filter(l=>UI.loads[l[0]]).map(l=>UI.loads[l[0]]+' × '+l[1]).join(', ')+', '+UI.hours+' hours';go('quote');break;
+  case'svc':UI.pf=d.v;go('service');break;
+  case'sw':UI.loads[d.k]=UI.loads[d.k]?0:1;redrawBoard();break;
+  case'lq':UI.loads[d.k]=Math.max(0,Math.min(20,(UI.loads[d.k]||0)+ +d.d));redrawBoard();break;
+  case'cq':{const c=S.cart.find(x=>x.id===d.id);if(+d.d>0)addCart(d.id);else if(--c.qty<1)S.cart=S.cart.filter(x=>x!==c);redraw();break}
+  case'rm':S.cart=S.cart.filter(x=>x.id!==d.id);redraw();break;
+  case'clear':UI.brands=[];UI.q='';UI.stock=false;render();break;
+  case'tab':UI.tab=d.v;render();break;
+  case'custout':S.cust=null;save();go('home');break;
+  case'accept':case'decline':{const q=S.quotes.find(x=>x.id===d.id);q.status=d.act==='accept'?'Accepted':'Declined';redraw();toast('Quote '+q.status.toLowerCase());break}
+  case'cathide':{const x=S.cats.find(c=>c.id===d.id);x.hidden=!x.hidden;if(x.hidden)S.cart=S.cart.filter(c=>prod(c.id).cat!==x.id);redraw();break}
+  case'catsave':{const x=S.cats.find(c=>c.id===d.id),n=$('#cn-'+d.id).value.trim();if(!n)return toast('Enter a category name');x.name=n;x.sub=$('#cs-'+d.id).value.trim();redraw();toast('Category saved');break}
+  case'banlive':{const on=!S.banners.find(x=>x.id==d.id).live;S.banners.forEach(x=>x.live=x.id==d.id&&on);redraw();toast(on?'Banner is live on the home page':'Banner taken down');break}
+  case'bandel':S.banners=S.banners.filter(x=>x.id!=d.id);redraw();break;
+  case'rev':S.reviews.find(x=>x.id==d.id).status=d.v;redraw();break;
+  case'staffon':S.staff[d.id].active=!S.staff[d.id].active;redraw();break;
+  case'visit':S.amc[d.i].due=day(90);redraw();toast('Next visit set 90 days ahead');break;
+  case'hide':{const p=prod(d.id);p.hidden=!p.hidden;if(p.hidden)S.cart=S.cart.filter(c=>c.id!==p.id);redraw();break}
+  case'edit':UI.edit=d.id;render();break;
+  case'canceledit':UI.edit=null;render();break;
+ }
+});
+document.addEventListener('input',e=>{if(e.target.id==='psearch'){UI.psearch=e.target.value;$('#plist').innerHTML=prodTable();return}if(e.target.id==='hrs'){UI.hours=+e.target.value;$('#hv').textContent=UI.hours;$('#reading').innerHTML=calc()}});
+document.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset;
+ if(t.id==='role'){S.role=t.value;redraw()}
+ else if(t.id==='pcat'){UI.pcat=t.value;render()}
+ else if(d.enq){S.enquiries.find(x=>x.id===d.enq).status=t.value;redraw()}
+ else if(d.paid){S.orders.find(x=>x.id===d.paid).paid=t.value;redraw()}
+ else if(d.role){S.staff[d.role].role=t.value;redraw()}
+ else if(d.brand){UI.brands=t.checked?[...UI.brands,d.brand]:UI.brands.filter(x=>x!==d.brand);render()}
+ else if(t.id==='instock'){UI.stock=t.checked;render()}
+ else if(t.id==='sort'){UI.sort=t.value;render()}
+ else if(t.id==='catsel'){UI.q='';go(t.value?'shop/'+t.value:'shop')}
+ else if(d.order){S.orders.find(o=>o.id===d.order).status=STAT.indexOf(t.value);redraw();toast(d.order+' marked '+t.value.toLowerCase())}
+ else if(d.ticket){S.tickets.find(x=>x.id===d.ticket).status=t.value;redraw()}
+ else if(d.tech){const k=S.tickets.find(x=>x.id===d.tech);k.tech=t.value==='Not assigned'?'':t.value;if(k.tech&&k.status==='Open')k.status='Assigned';if(!k.tech&&k.status==='Assigned')k.status='Open';redraw()}
+});
+document.addEventListener('submit',e=>{
+ e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+ const bad=m=>{$('#ferr').textContent=m};
+ const person=()=>v.who?.trim()&&(v.phone||'').replace(/\D/g,'').length>=10;
+ if(f.id==='searchForm'){UI.q=$('#q').value;UI.brands=[];go('shop')}
+ else if(f.id==='trackForm')go('track/'+encodeURIComponent(v.id.trim()))
+ else if(f.id==='custLogin'){if(v.phone.replace(/\D/g,'')==='9000000001'&&v.pass==='demo123'){S.cust={name:'Demo Customer',phone:'90000 00001'};UI.err='';save();const n=UI.next||'account';UI.next='';go(n)}else{UI.err='Use the demo account: 90000 00001 and demo123.';render()}}
+ else if(f.id==='enquiryForm'){if(!person()||!v.msg.trim())return bad('Enter your name, a 10 digit mobile number and a message.');S.enquiries.unshift({id:'E-'+S.eseq++,who:v.who.trim(),phone:v.phone,msg:v.msg.trim(),status:'New',date:day(0)});save();f.reset();toast('Enquiry sent. It is now in the admin panel.')}
+ else if(f.id==='reviewForm'){if(!v.who.trim()||!v.text.trim())return bad('Enter your name and review.');S.reviews.unshift({id:Date.now(),pid:f.dataset.id,who:v.who.trim(),stars:+v.stars,text:v.text.trim(),status:'Waiting',date:day(0)});save();f.reset();toast('Review sent for approval')}
+ else if(f.id==='bannerForm'){if(!v.title.trim())return bad('Enter a title.');S.banners.push({id:Date.now(),title:v.title.trim(),text:v.text.trim(),live:false});redraw()}
+ else if(f.id==='staffForm'){if(!v.name.trim())return bad('Enter a name.');S.staff.push({name:v.name.trim(),role:v.role,active:true});redraw()}
+ else if(f.id==='checkoutForm'){if(!person()||!v.addr.trim())return bad('Enter your name, a 10 digit mobile number and address.');
+  const short=S.cart.find(c=>c.qty>prod(c.id).stock);if(short)return bad('Stock changed for '+prod(short.id).name+'. Update your cart.');
+  const o={id:'SBN-'+S.seq++,who:v.who.trim(),phone:v.phone,addr:v.addr.trim(),pay:v.pay,status:0,date:day(0),items:S.cart.map(c=>{const p=prod(c.id);p.stock-=c.qty;return{pid:p.id,name:p.name,qty:c.qty,price:p.price}})};
+  S.orders.unshift(o);S.cart=[];save();go('done/'+o.id)}
+ else if(f.id==='quoteForm'){if(!person()||!v.item.trim())return bad('Enter your name, a 10 digit mobile number and what you need.');
+  S.quotes.unshift({id:'Q-'+S.qseq++,who:v.who.trim(),phone:v.phone,item:v.item.trim(),note:v.note.trim(),status:'New',amount:0,date:day(0)});UI.pf='';save();f.reset();toast('Quote request sent. It is now in the admin panel.');if(S.cust){UI.tab='quotes';go('account')}else go('home')}
+ else if(f.id==='serviceForm'){if(!person()||!v.when||!v.note.trim())return bad('Enter your name, mobile number, date and a short description.');
+  S.tickets.unshift({id:'T-'+S.tseq++,who:v.who.trim(),phone:v.phone,type:v.type,note:v.note.trim(),when:v.when,tech:'',status:'Open'});UI.pf='';save();toast('Visit booked. It is now in the admin panel.');if(S.cust){UI.tab='tickets';go('account')}else go('home')}
+ else if(f.classList.contains('qf')){const q=S.quotes.find(x=>x.id===f.dataset.id);if(!(+v.amt>0))return toast('Enter a price first');q.amount=+v.amt;q.status='Quoted';redraw();toast('Price sent to the customer account')}
+ else if(f.id==='productForm'){if(!v.name.trim()||v.price===''||v.stock===''||+v.price<0||+v.stock<0)return bad('Enter a name, price and stock.');
+  const data={name:v.name.trim(),cat:v.cat,brand:v.brand.trim()||'To be confirmed',price:+v.price,stock:Math.floor(+v.stock)};
+  const done=img=>{if(img)data.img=img;if(UI.edit){const p=prod(UI.edit);Object.assign(p,data);if(!p.price)S.cart=S.cart.filter(c=>c.id!==p.id)}else S.products.unshift({id:'n'+Date.now(),img:'',specs:{},hidden:false,...data});
+  UI.edit=null;redraw();toast('Product saved')};
+  const file=v.photo;if(!file||!file.size)return done();
+  const im=new Image(),url=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,500/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);done(cv.toDataURL('image/jpeg',.8))};im.onerror=()=>bad('That file is not an image. Choose a JPG or PNG.');im.src=url}
+ else if(f.id==='storeForm'){Object.assign(S.store,v,{showPrices:!!v.showPrices});if(!S.store.showPrices)S.cart=[];redraw();toast('Settings saved')}
+});
+render();
+</script>
+</body>
+</html>
